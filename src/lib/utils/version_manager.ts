@@ -20,18 +20,18 @@ export class VersionManager {
      * 判断插件是否有新版本 (直接与本地当前运行的版本做实时比对)
      */
     public isPluginNew(): boolean {
-        const current = this.plugin.manifest.version;
-        const latest = this.plugin.localStorageManager.getMetadata("pluginVersionNewName") as string;
-        return !!(latest && isVersionNew(current, latest));
+        // Fork (FEI352): 插件升级提示整体关闭。本 fork 通过 BRAT/手动分发，
+        // 不走上游 haierkeys 的 release 渠道，任何“新版本”提示都是假升级。
+        return false;
     }
 
     /**
      * 判断服务端是否有新版本 (直接与当前记录的服务端运行版本做实时比对)
      */
     public isServerNew(): boolean {
-        const current = this.plugin.localStorageManager.getMetadata("serverVersion") as string;
-        const latest = this.plugin.localStorageManager.getMetadata("serverVersionNewName") as string;
-        return !!(current && latest && isVersionNew(current, latest));
+        // Fork (FEI352): 服务端升级提示整体关闭。服务端已是我们自维护的 Rust 版，
+        // 不存在指向已停更上游 Go 3.6.1 的升级路径，提示只会误导。
+        return false;
     }
 
     /**
@@ -45,20 +45,22 @@ export class VersionManager {
      * 校验当前版本与最新版本并自动修正（清除）不必要的新版本标记
      */
     public validateAndRefreshTags(): void {
+        // Fork (FEI352): 启动时清掉旧本地存储里的版本升级数据（Go 时代服务端写入的
+        // serverVersionNewName=V3.6.1、更新日志、历史等），避免残留数据再次点亮徽标。
+        // 服务端当前版本 (serverVersion) 不清，它每次连接都会从授权响应刷新。
         const plugin = this.plugin;
-        const pluginCurrent = plugin.manifest.version;
-        const pluginLatest = plugin.localStorageManager.getMetadata("pluginVersionNewName") as string;
-        if (pluginLatest && !isVersionNew(pluginCurrent, pluginLatest)) {
-            plugin.localStorageManager.setMetadata("pluginVersionIsNew", false);
-        }
-
-        const serverCurrent = plugin.localStorageManager.getMetadata("serverVersion") as string;
-        const serverLatest = plugin.localStorageManager.getMetadata("serverVersionNewName") as string;
-        if (serverCurrent && serverLatest && !isVersionNew(serverCurrent, serverLatest)) {
-            plugin.localStorageManager.setMetadata("serverVersionIsNew", false);
-        }
-
-        dump(pluginCurrent, pluginLatest, serverCurrent, serverLatest);
+        plugin.localStorageManager.setMetadata("pluginVersionIsNew", false);
+        plugin.localStorageManager.setMetadata("pluginVersionNewName", "");
+        plugin.localStorageManager.setMetadata("pluginVersionNewLink", "");
+        plugin.localStorageManager.setMetadata("pluginVersionNewChangelogContent", "");
+        plugin.localStorageManager.setMetadata("pluginVersionChangelogContent", "");
+        plugin.localStorageManager.setMetadata("pluginVersionHistory", "[]");
+        plugin.localStorageManager.setMetadata("serverVersionIsNew", false);
+        plugin.localStorageManager.setMetadata("serverVersionNewName", "");
+        plugin.localStorageManager.setMetadata("serverVersionNewLink", "");
+        plugin.localStorageManager.setMetadata("serverVersionNewChangelogContent", "");
+        plugin.localStorageManager.setMetadata("serverVersionChangelogContent", "");
+        plugin.localStorageManager.setMetadata("serverVersionHistory", "[]");
     }
 
     /**

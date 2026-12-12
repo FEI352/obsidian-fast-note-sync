@@ -1,10 +1,10 @@
 {
   "id": "fast-note-sync",
   "name": "Fast Note Sync",
-  "version": "2.4.0",
+  "version": "2.4.5",
   "minAppVersion": "1.8.7",
   "description": "Real-time sync of your vaults across server, mobile, and web; shareable with anyone; supports REST and MCP integrations to build your personal AI knowledge base.",
-  "author": "HaierKeys",
+  "author": "HaierKeys (fork: FEI352)",
   "authorUrl": "https://blog.diybeta.com",
   "isDesktopOnly": false,
   "fundingUrl": "https://ko-fi.com/haierkeys"
